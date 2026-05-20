@@ -6,7 +6,7 @@ import { PremiumModal } from "@/shared/components/ui/PremiumFeedback";
 import AdminPageLayout, {
   AdminButton, AdminTable, AdminSearch,
 } from "@/features/users/components/layouts/AdminPageLayout";
-import { CheckCircle2, XCircle, Eye, AlertTriangle } from "lucide-react";
+import { CheckCircle2, XCircle, Eye, AlertTriangle, Download } from "lucide-react";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 interface Transaction {
@@ -42,6 +42,60 @@ export default function AdminTransactionsPage() {
   const [viewingProof, setViewingProof] = useState<string | null>(null);
   const [toast, setToast] = useState<{ message: string; type: "success" | "error" | "info" } | null>(null);
   const [confirmModal, setConfirmModal] = useState<{ isOpen: boolean; txId: string; status: "PAID" | "FAILED" }>({ isOpen: false, txId: "", status: "PAID" });
+
+  // ── Export to Excel (CSV) ──────────────────────────────────────────────────
+  const exportToExcel = () => {
+    if (filtered.length === 0) {
+      setToast({ message: "Tidak ada data untuk diekspor", type: "info" });
+      return;
+    }
+
+    const csvRows = [];
+    
+    // Headers
+    const headers = ["ID Transaksi", "Waktu", "Nama Siswa", "Email Siswa", "Tipe Pembelian", "Item Pembelian", "Metode Pembayaran", "Nominal", "Status", "Catatan"];
+    csvRows.push(headers.join(";")); // Semicolon is widely standard for Excel automatic column alignment
+    
+    // Rows
+    filtered.forEach(t => {
+      const id = t.id;
+      const date = new Date(t.createdAt).toLocaleString("id-ID");
+      const name = t.user.name || "Tanpa Nama";
+      const email = t.user.email;
+      const purchaseType = t.package ? "Paket" : (t.course ? "Kursus" : "Lainnya");
+      const purchaseItem = t.package ? t.package.name : (t.course ? t.course.title : "Lainnya");
+      const method = t.paymentMethod || "Transfer Manual";
+      const amount = t.amount;
+      const status = t.status;
+      const notes = t.notes || "";
+      
+      const row = [
+        `"${id}"`,
+        `"${date.replace(/"/g, '""')}"`,
+        `"${name.replace(/"/g, '""')}"`,
+        `"${email.replace(/"/g, '""')}"`,
+        `"${purchaseType.replace(/"/g, '""')}"`,
+        `"${purchaseItem.replace(/"/g, '""')}"`,
+        `"${method.replace(/"/g, '""')}"`,
+        amount,
+        `"${status.replace(/"/g, '""')}"`,
+        `"${notes.replace(/"/g, '""')}"`
+      ];
+      
+      csvRows.push(row.join(";"));
+    });
+    
+    const csvContent = "\uFEFF" + csvRows.join("\n");
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.setAttribute("href", url);
+    link.setAttribute("download", `Haneen_Rekap_Transaksi_${new Date().toISOString().split('T')[0]}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    setToast({ message: "Rekap transaksi berhasil diekspor!", type: "success" });
+  };
 
   // ── Fetch ─────────────────────────────────────────────────────────────────
   const fetchData = useCallback(async () => {
@@ -120,7 +174,13 @@ export default function AdminTransactionsPage() {
     <AdminPageLayout
       title="Transaksi"
       subtitle="Pantau pembayaran siswa dan berikan akses kursus."
+      action={
+        <AdminButton onClick={exportToExcel} variant="secondary" className="flex items-center gap-2 border-slate-300 hover:border-slate-400">
+          <Download size={14} /> Export Excel
+        </AdminButton>
+      }
     >
+
       {toast && <Toast message={toast.message} type={toast.type} onClose={() => setToast(null)} />}
 
       {/* Toolbar */}
