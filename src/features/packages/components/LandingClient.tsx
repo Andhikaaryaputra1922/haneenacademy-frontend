@@ -315,23 +315,26 @@ export default function LandingClient() {
             LOGOS / TRUSTED BY
         ══════════════════════════════════ */}
         {cms.showPartners && cms.partners && (
-          <section className="py-16 border-b border-black/5">
-            <div className="max-w-[1400px] mx-auto px-6 text-center">
-              <p className="s-label text-slate-400 mb-8">Dipercaya oleh Siswa dari Berbagai Institusi</p>
-              <div className="flex flex-wrap justify-center items-center gap-10 md:gap-20 opacity-40 grayscale">
-                {cms.partners.split(",").map((logo) => (
-                  <div key={logo.trim()} className="text-xl md:text-2xl font-black tracking-tight">{logo.trim()}</div>
-                ))}
+          <>
+            <section className="py-16 border-b border-black/5">
+              <div className="max-w-[1400px] mx-auto px-6 text-center">
+                <p className="s-label text-slate-400 mb-8">Dipercaya oleh Siswa dari Berbagai Institusi</p>
+                <div className="flex flex-wrap justify-center items-center gap-10 md:gap-20 opacity-40 grayscale">
+                  {cms.partners.split(",").map((logo) => (
+                    <div key={logo.trim()} className="text-xl md:text-2xl font-black tracking-tight">{logo.trim()}</div>
+                  ))}
+                </div>
               </div>
-            </div>
-          </section>
+            </section>
+          </>
         )}
 
         {/* ══════════════════════════════════
             BENTO GRID FEATURES
         ══════════════════════════════════ */}
         {cms.showMetodologi && (
-          <section id="metodologi" className="py-32">
+          <>
+            <section id="metodologi" className="py-32">
             <div className="mx-auto max-w-[1400px] px-6 lg:px-12">
               <div className="text-center mb-20 max-w-3xl mx-auto">
               <p className="s-label mb-4">{cms.aboutSubtitle}</p>
@@ -405,7 +408,8 @@ export default function LandingClient() {
             </div>
           </div>
         </section>
-        )}
+      </>
+    )}
 
         {/* ══════════════════════════════════
             COURSES SECTION
