@@ -135,6 +135,74 @@ export default function LandingClient() {
           background-clip: text !important;
         }
 
+        /* Premium Buttons Custom Styling */
+        @keyframes premium-shimmer {
+          0% { background-position: -200% 0; }
+          100% { background-position: 200% 0; }
+        }
+
+        .btn-shimmer-glow {
+          position: relative;
+          overflow: hidden;
+          background: linear-gradient(
+            120deg,
+            var(--primary-accent) 0%,
+            var(--primary-accent) 40%,
+            rgba(255, 255, 255, 0.45) 50%,
+            var(--primary-accent) 60%,
+            var(--primary-accent) 100%
+          ) !important;
+          background-size: 200% 100% !important;
+          animation: premium-shimmer 3.5s infinite linear;
+          transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1) !important;
+        }
+
+        .btn-shimmer-glow:hover {
+          transform: translateY(-4px) scale(1.025) !important;
+          box-shadow: 0 20px 45px -10px rgba(var(--primary-accent-rgb), 0.5) !important;
+        }
+
+        .glass-btn-premium {
+          position: relative;
+          background: rgba(255, 255, 255, 0.02) !important;
+          border: 1px solid rgba(255, 255, 255, 0.08) !important;
+          backdrop-filter: blur(16px);
+          -webkit-backdrop-filter: blur(16px);
+          transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1) !important;
+        }
+
+        .glass-btn-premium::before {
+          content: '';
+          position: absolute;
+          inset: 0;
+          border-radius: inherit;
+          padding: 1.5px;
+          background: linear-gradient(to bottom, rgba(255,255,255,0.1), rgba(var(--primary-accent-rgb), 0.35)) !important;
+          -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+          -webkit-mask-composite: xor;
+          mask-composite: exclude;
+          pointer-events: none;
+        }
+
+        .glass-btn-premium:hover {
+          background: rgba(var(--primary-accent-rgb), 0.08) !important;
+          border-color: rgba(var(--primary-accent-rgb), 0.4) !important;
+          transform: translateY(-4px) scale(1.025) !important;
+          box-shadow: 
+            0 20px 40px -15px rgba(0,0,0,0.3),
+            inset 0 0 12px rgba(var(--primary-accent-rgb), 0.12) !important;
+        }
+
+        @keyframes bubble-wiggle {
+          0%, 100% { transform: rotate(0deg) scale(1); }
+          25% { transform: rotate(-8deg) scale(1.1); }
+          75% { transform: rotate(8deg) scale(1.1); }
+        }
+
+        .group:hover .icon-wiggle {
+          animation: bubble-wiggle 0.6s ease-in-out infinite alternate;
+        }
+
         /* Dynamically override Tailwinds class declarations */
         .bg-\[\#D4AF37\] {
           background-color: var(--primary-accent) !important;
@@ -263,8 +331,8 @@ export default function LandingClient() {
 
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.5 }}
             className="flex flex-col sm:flex-row items-center gap-5 w-full sm:w-auto mb-16">
-            <Link href="/login" className="w-full sm:w-auto group relative flex items-center justify-center gap-3 bg-[#D4AF37] text-[#061224] px-10 py-5 rounded-2xl font-black text-sm transition-all hover:scale-105 hover:shadow-[0_0_40px_rgba(212,175,55,0.3)]">
-              Mulai Perjalananmu <MoveRight size={18} className="group-hover:translate-x-1 transition-transform" />
+            <Link href="/login" className="w-full sm:w-auto group relative flex items-center justify-center gap-3 rounded-2xl px-10 py-5 font-black text-sm btn-shimmer-glow shadow-xl">
+              Mulai Perjalananmu <MoveRight size={18} className="group-hover:translate-x-1.5 transition-transform" />
             </Link>
           </motion.div>
 
@@ -660,14 +728,26 @@ export default function LandingClient() {
                 </p>
               </div>
 
-              <div className="relative z-10 flex flex-col gap-4 w-full md:w-auto shrink-0">
+              <div className="relative z-10 flex flex-col gap-4.5 w-full sm:flex-row md:flex-col lg:flex-row items-stretch sm:items-center justify-center shrink-0">
+                {/* Primary Button: Shimmer & Glow */}
                 <Link href="/login"
-                  className="group flex items-center justify-center gap-3 rounded-2xl bg-[#D4AF37] px-10 py-5 text-sm font-black text-[#061224] shadow-xl shadow-[#D4AF37]/25 hover:brightness-110 hover:-translate-y-1 transition-all duration-300">
-                  Daftar Sekarang <MoveRight size={18} className="transition-transform group-hover:translate-x-1" />
+                  className="group relative flex items-center justify-center gap-3.5 rounded-2xl px-12 py-5.5 text-sm font-black uppercase tracking-wider btn-shimmer-glow shadow-xl min-w-[200px]">
+                  <span>Daftar Sekarang</span>
+                  <MoveRight size={18} className="transition-transform duration-300 group-hover:translate-x-1.5" />
                 </Link>
+
+                {/* Secondary Button: Glassmorphism, Ring Light border, message wiggle & online indicator */}
                 <Link href={`https://wa.me/${cms.whatsappNumber.replace(/[^0-9]/g, "")}`}
-                  className="group flex items-center justify-center gap-3 rounded-2xl border border-white/10 glass-panel px-10 py-5 text-sm font-black text-white hover:bg-white/10 hover:-translate-y-1 transition-all duration-300">
-                  <MessageSquare size={18} className="text-[#D4AF37]" /> Tanya Admin
+                  className="group relative flex items-center justify-center gap-3.5 rounded-2xl px-12 py-5.5 text-sm font-black uppercase tracking-wider glass-btn-premium text-white min-w-[200px]">
+                  <div className="relative flex items-center justify-center">
+                    <MessageSquare size={18} className="text-[#D4AF37] icon-wiggle" />
+                    {/* Tiny breathing active dot */}
+                    <span className="absolute -top-1 -right-1 flex h-2 w-2">
+                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                      <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                    </span>
+                  </div>
+                  <span>Tanya Admin</span>
                 </Link>
               </div>
             </motion.div>
