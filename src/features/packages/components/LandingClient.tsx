@@ -35,6 +35,22 @@ export default function LandingClient() {
   const [scrolled, setScrolled] = useState(false);
   const [playModal, setPlayModal] = useState(false);
   
+  const [cms, setCms] = useState({
+    heroTitle: "Revolusi Belajar dengan Keberkahan",
+    heroSubtitle: "Haneen Academy memadukan kurikulum Islam klasik dengan teknologi modern. Belajar dari pengajar alumni Timur Tengah di platform interaktif kelas dunia.",
+    heroImage: "/images/hero_premium.png",
+    stat1Val: "4k+",
+    stat1Lbl: "Alumni Sukses",
+    stat2Val: "50+",
+    stat2Lbl: "Mentor Ahli",
+    stat3Val: "4.9",
+    stat3Lbl: "Rating Bintang",
+    aboutTitle: "Ekosistem Belajar yang Revolusioner.",
+    aboutSubtitle: "Metodologi Haneen",
+    whatsappNumber: "+628123456789",
+    contactAddress: "Jl. Haneen, Yogyakarta, Indonesia"
+  });
+
   const heroRef = useRef(null);
   const { scrollYProgress: heroScroll } = useScroll({ target: heroRef, offset: ["start start", "end start"] });
   
@@ -44,10 +60,24 @@ export default function LandingClient() {
   const heroOpacity = useTransform(heroScroll, [0, 0.6], [1, 0]);
 
   useEffect(() => {
+    async function loadCMS() {
+      try {
+        const res = await fetch("/api-local/admin/landing-cms");
+        if (res.ok) {
+          const data = await res.json();
+          setCms(data);
+        }
+      } catch (err) {
+        console.error("Gagal memuat konfigurasi landing:", err);
+      }
+    }
+    loadCMS();
+    
     const onScroll = () => setScrolled(window.scrollY > 50);
     window.addEventListener("scroll", onScroll);
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
+
 
   return (
     <main className="min-h-screen overflow-x-hidden selection:bg-[#D4AF37]/30 selection:text-[#0B213F]" style={{ fontFamily: "'DM Sans', sans-serif", background: "#061224", color: "#FAF9F6" }}>
@@ -157,14 +187,20 @@ export default function LandingClient() {
 
 
           <motion.h1 initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.9, delay: 0.2, ease: [0.25, 1, 0.35, 1] }}
-            className="text-[3.5rem] sm:text-[5rem] lg:text-[6.5rem] font-black leading-[1.05] tracking-tighter text-white mb-8">
-            Revolusi Belajar<br />
-            <span className="gold-gradient-text">dengan Keberkahan</span>
+            className="text-[3.5rem] sm:text-[4.5rem] lg:text-[5.5rem] font-black leading-[1.05] tracking-tighter text-white mb-8 max-w-4xl">
+            {cms.heroTitle.includes(" dengan ") ? (
+              <>
+                {cms.heroTitle.split(" dengan ")[0]}<br />
+                <span className="gold-gradient-text">dengan {cms.heroTitle.split(" dengan ")[1]}</span>
+              </>
+            ) : (
+              cms.heroTitle
+            )}
           </motion.h1>
 
           <motion.p initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.35 }}
             className="text-lg sm:text-xl text-white/50 font-medium max-w-2xl leading-relaxed mb-10">
-            Haneen Academy memadukan kurikulum Islam klasik dengan teknologi modern. Belajar dari pengajar alumni Timur Tengah di platform interaktif kelas dunia.
+            {cms.heroSubtitle}
           </motion.p>
 
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.5 }}
@@ -177,7 +213,7 @@ export default function LandingClient() {
           {/* Stats row */}
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.65 }}
             className="flex items-center gap-10 pt-10">
-            {[["4k+", "Alumni Sukses"], ["50+", "Mentor Ahli"], ["4.9", "Rating Bintang"]].map(([val, lbl]) => (
+            {[[cms.stat1Val, cms.stat1Lbl], [cms.stat2Val, cms.stat2Lbl], [cms.stat3Val, cms.stat3Lbl]].map(([val, lbl]) => (
               <div key={lbl} className="text-center">
                 <p className="text-3xl font-black text-white">{val}<span className="text-[#D4AF37]">★</span></p>
                 <p className="text-[10px] font-bold uppercase tracking-widest text-white/40 mt-1">{lbl}</p>
@@ -196,7 +232,7 @@ export default function LandingClient() {
         >
           <div className="relative rounded-[2.5rem] overflow-hidden glass-panel p-2 shadow-[0_40px_100px_rgba(0,0,0,0.5)] border border-white/10 ring-1 ring-white/5">
             <div className="absolute inset-0 bg-gradient-to-tr from-[#D4AF37]/10 via-transparent to-[#1a3a6e]/20 opacity-50 mix-blend-overlay" />
-            <img src="/images/hero_premium.png" onError={(e) => (e.currentTarget.src = "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?q=80&w=2000&auto=format")} alt="Platform Preview" className="w-full h-auto rounded-[2rem] object-cover opacity-90" />
+            <img src={cms.heroImage} onError={(e) => (e.currentTarget.src = "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?q=80&w=2000&auto=format")} alt="Platform Preview" className="w-full h-auto rounded-[2rem] object-cover opacity-90 max-h-[700px] w-full" />
 
           </div>
         </motion.div>
@@ -235,9 +271,15 @@ export default function LandingClient() {
         <section id="metodologi" className="py-32">
           <div className="mx-auto max-w-[1400px] px-6 lg:px-12">
             <div className="text-center mb-20 max-w-3xl mx-auto">
-              <p className="s-label mb-4">Metodologi Haneen</p>
+              <p className="s-label mb-4">{cms.aboutSubtitle}</p>
               <h2 className="text-4xl md:text-6xl font-black tracking-tight leading-tight">
-                Ekosistem Belajar<br />yang <span className="gold-gradient-text">Revolusioner.</span>
+                {cms.aboutTitle.includes(" yang ") ? (
+                  <>
+                    {cms.aboutTitle.split(" yang ")[0]}<br />yang <span className="gold-gradient-text">{cms.aboutTitle.split(" yang ")[1]}</span>
+                  </>
+                ) : (
+                  cms.aboutTitle
+                )}
               </h2>
             </div>
 
@@ -558,7 +600,7 @@ export default function LandingClient() {
                   className="group flex items-center justify-center gap-3 rounded-2xl bg-[#D4AF37] px-10 py-5 text-sm font-black text-[#061224] shadow-xl shadow-[#D4AF37]/25 hover:brightness-110 hover:-translate-y-1 transition-all duration-300">
                   Daftar Sekarang <MoveRight size={18} className="transition-transform group-hover:translate-x-1" />
                 </Link>
-                <Link href="https://wa.me/6281239551423"
+                <Link href={`https://wa.me/${cms.whatsappNumber.replace(/[^0-9]/g, "")}`}
                   className="group flex items-center justify-center gap-3 rounded-2xl border border-white/10 glass-panel px-10 py-5 text-sm font-black text-white hover:bg-white/10 hover:-translate-y-1 transition-all duration-300">
                   <MessageSquare size={18} className="text-[#D4AF37]" /> Tanya Admin
                 </Link>
@@ -575,6 +617,10 @@ export default function LandingClient() {
                 <p className="text-slate-500 font-medium leading-relaxed max-w-sm">
                   Membangun generasi cerdas dan berakhlak mulia melalui perpaduan kurikulum Islam autentik dan teknologi modern.
                 </p>
+                <div className="pt-2 text-[11px] font-bold text-slate-400 uppercase tracking-widest flex flex-col gap-1.5">
+                  <span>Hubungi: {cms.whatsappNumber}</span>
+                  <span className="normal-case">Alamat: {cms.contactAddress}</span>
+                </div>
               </div>
               <div>
                 <p className="text-[11px] font-black uppercase tracking-[.2em] text-[#061224] mb-8">Navigasi</p>

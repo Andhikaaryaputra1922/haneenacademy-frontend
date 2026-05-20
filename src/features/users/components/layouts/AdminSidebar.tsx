@@ -3,7 +3,7 @@
 import BaseSidebar from "./BaseSidebar";
 import {
   LayoutDashboard, CalendarDays, Package, Users,
-  CreditCard, Clock, ClipboardList, Award, BookOpen, LifeBuoy, Bell
+  CreditCard, Clock, ClipboardList, Award, BookOpen, LifeBuoy, Bell, Sliders
 } from "lucide-react";
 
 export default function AdminSidebar({ name, email }: { name?: string; email?: string }) {
@@ -14,12 +14,14 @@ export default function AdminSidebar({ name, email }: { name?: string; email?: s
     { label: "User",            icon: <Users size={16} />,           href: "/admin/users" },
     { label: "Transaksi",       icon: <CreditCard size={16} />,      href: "/admin/transactions" },
     { label: "Broadcast Promo",  icon: <Bell size={16} />,            href: "/admin/broadcast" },
+    { label: "Edit Landing Page", icon: <Sliders size={16} />,        href: "/admin/landing-cms" },
     { label: "Jadwal",          icon: <Clock size={16} />,           href: "/admin/schedules" },
     { label: "Presensi",        icon: <ClipboardList size={16} />,   href: "/admin/attendance" },
     { label: "Sertifikat",      icon: <Award size={16} />,           href: "/admin/certificates" },
     { label: "Mata Pelajaran",  icon: <BookOpen size={16} />,        href: "/admin/courses" },
     { label: "Pusat Bantuan",   icon: <LifeBuoy size={16} />,        href: "/admin/help" },
   ];
+
 
 
   return (
