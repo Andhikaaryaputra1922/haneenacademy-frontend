@@ -652,9 +652,6 @@ export default function LandingClient() {
               <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-[#D4AF37]/15 rounded-full blur-[100px] -translate-y-1/2 translate-x-1/3" />
               
               <div className="relative z-10 max-w-2xl">
-                <span className="inline-block px-4 py-2 rounded-full border border-[#D4AF37]/30 bg-[#D4AF37]/10 text-[#D4AF37] text-[10px] font-black uppercase tracking-[.2em] mb-6">
-                  Terbuka untuk Umum
-                </span>
                 <h2 className="text-4xl md:text-6xl font-black tracking-tight leading-[1.05] mb-6">
                   Siap Memulai Perjalanan <span className="gold-gradient-text">Ilmu-mu?</span>
                 </h2>
