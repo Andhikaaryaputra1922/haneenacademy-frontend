@@ -1,10 +1,10 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Sliders, Save, Image, Eye, HelpCircle, Phone, MapPin, Sparkles } from "lucide-react";
+import { Sliders, Save, Image, Eye, HelpCircle, Phone, MapPin, Sparkles, Check } from "lucide-react";
 import { Toast } from "@/shared/components/ui/PremiumFeedback";
 import AdminPageLayout, {
-  AdminButton, AdminCard, AdminInput, AdminTextarea
+  AdminButton, AdminCard, AdminInput, AdminTextarea, AdminSelect
 } from "@/features/users/components/layouts/AdminPageLayout";
 
 export default function AdminLandingCMSPage() {
@@ -30,6 +30,13 @@ export default function AdminLandingCMSPage() {
   const [whatsappNumber, setWhatsappNumber] = useState("");
   const [contactAddress, setContactAddress] = useState("");
 
+  // Advanced Configurations
+  const [accentColor, setAccentColor] = useState<"gold" | "green" | "blue">("gold");
+  const [partners, setPartners] = useState("");
+  const [showStats, setShowStats] = useState(true);
+  const [showPartners, setShowPartners] = useState(true);
+  const [showMetodologi, setShowMetodologi] = useState(true);
+
   // ── Fetch Current CMS Config ──
   useEffect(() => {
     async function loadConfig() {
@@ -53,6 +60,13 @@ export default function AdminLandingCMSPage() {
 
           setWhatsappNumber(config.whatsappNumber || "");
           setContactAddress(config.contactAddress || "");
+
+          // Advanced settings fallbacks
+          setAccentColor(config.accentColor || "gold");
+          setPartners(config.partners || "UI, ITB, UGM, Al-Azhar, LIPIA");
+          setShowStats(config.showStats !== false);
+          setShowPartners(config.showPartners !== false);
+          setShowMetodologi(config.showMetodologi !== false);
         }
       } catch (err) {
         console.error("Gagal memuat CMS:", err);
@@ -85,7 +99,12 @@ export default function AdminLandingCMSPage() {
           aboutTitle,
           aboutSubtitle,
           whatsappNumber,
-          contactAddress
+          contactAddress,
+          accentColor,
+          partners,
+          showStats,
+          showPartners,
+          showMetodologi
         }),
         credentials: "include"
       });
@@ -226,6 +245,78 @@ export default function AdminLandingCMSPage() {
             </div>
           </AdminCard>
 
+          {/* Tema Warna & Pengaturan Layout (Upgraded CMS Feature!) */}
+          <AdminCard className="p-6">
+            <h2 className="text-sm font-bold text-slate-800 flex items-center gap-2 mb-4">
+              <Sliders size={15} className="text-[#D4AF37]" /> Tema Warna & Pengaturan Layout
+            </h2>
+            <div className="space-y-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <AdminSelect
+                  label="Warna Aksen Tema Halaman Utama (Accent Color)"
+                  value={accentColor}
+                  onChange={e => setAccentColor(e.target.value as any)}
+                >
+                  <option value="gold">Emas Mewah (Gold - Default)</option>
+                  <option value="green">Hijau Islami (Islamic Green)</option>
+                  <option value="blue">Biru Samudra (Ocean Blue)</option>
+                </AdminSelect>
+
+                <AdminInput
+                  label="Daftar Universitas Mitra / Logo (Pisahkan dengan koma)"
+                  placeholder="UI, ITB, UGM, Al-Azhar, LIPIA"
+                  required
+                  value={partners}
+                  onChange={e => setPartners(e.target.value)}
+                />
+              </div>
+
+              <div className="h-px bg-slate-100 my-2" />
+
+              <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Visibilitas Bagian Halaman (Section Toggles)</p>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <label className="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 bg-slate-50/50 hover:bg-slate-50 cursor-pointer transition-all">
+                  <input
+                    type="checkbox"
+                    checked={showStats}
+                    onChange={e => setShowStats(e.target.checked)}
+                    className="h-4 w-4 rounded border-slate-300 text-[#0B213F] focus:ring-[#0B213F]"
+                  />
+                  <div className="text-left">
+                    <p className="text-xs font-bold text-slate-700">Angka Statistik</p>
+                    <p className="text-[9px] text-slate-400">Tampilkan total alumni & rating.</p>
+                  </div>
+                </label>
+
+                <label className="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 bg-slate-50/50 hover:bg-slate-50 cursor-pointer transition-all">
+                  <input
+                    type="checkbox"
+                    checked={showPartners}
+                    onChange={e => setShowPartners(e.target.checked)}
+                    className="h-4 w-4 rounded border-slate-300 text-[#0B213F] focus:ring-[#0B213F]"
+                  />
+                  <div className="text-left">
+                    <p className="text-xs font-bold text-slate-700">Mitra Universitas</p>
+                    <p className="text-[9px] text-slate-400">Tampilkan logo UI, ITB, UGM, dsb.</p>
+                  </div>
+                </label>
+
+                <label className="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 bg-slate-50/50 hover:bg-slate-50 cursor-pointer transition-all">
+                  <input
+                    type="checkbox"
+                    checked={showMetodologi}
+                    onChange={e => setShowMetodologi(e.target.checked)}
+                    className="h-4 w-4 rounded border-slate-300 text-[#0B213F] focus:ring-[#0B213F]"
+                  />
+                  <div className="text-left">
+                    <p className="text-xs font-bold text-slate-700">Section Bento Grid</p>
+                    <p className="text-[9px] text-slate-400">Tampilkan metodologi ekosistem.</p>
+                  </div>
+                </label>
+              </div>
+            </div>
+          </AdminCard>
+
           <div className="flex justify-end">
             <AdminButton type="submit" loading={saving} className="flex items-center gap-2">
               <Save size={14} /> Simpan Semua Perubahan
@@ -261,26 +352,41 @@ export default function AdminLandingCMSPage() {
                 {heroSubtitle || "Haneen Academy memadukan kurikulum Islam klasik..."}
               </p>
 
-              {/* Action Button */}
-              <div className="w-full bg-[#D4AF37] text-[#061224] py-1.5 rounded-lg text-center text-[9px] font-black uppercase tracking-widest mb-4">
+              {/* Action Button (Dynamic Color!) */}
+              <div className={`w-full py-1.5 rounded-lg text-center text-[9px] font-black uppercase tracking-widest mb-4 transition-colors ${
+                accentColor === "green" ? "bg-[#10B981] text-white" :
+                accentColor === "blue" ? "bg-[#3B82F6] text-white" :
+                "bg-[#D4AF37] text-[#061224]"
+              }`}>
                 Mulai Perjalananmu
               </div>
 
-              {/* Stats */}
-              <div className="grid grid-cols-3 gap-2 border-t border-white/5 pt-3 mb-4 text-center">
-                <div>
-                  <p className="text-[11px] font-bold text-white">{stat1Val || "4k+"}<span className="text-[#D4AF37]">★</span></p>
-                  <p className="text-[7px] text-white/40 font-bold uppercase">{stat1Lbl || "Alumni"}</p>
+              {/* Stats (Conditional Visibility & Dynamic Star Color!) */}
+              {showStats && (
+                <div className="grid grid-cols-3 gap-2 border-t border-white/5 pt-3 mb-4 text-center">
+                  <div>
+                    <p className="text-[11px] font-bold text-white">
+                      {stat1Val || "4k+"}
+                      <span className={accentColor === "green" ? "text-[#10B981]" : accentColor === "blue" ? "text-[#3B82F6]" : "text-[#D4AF37]"}>★</span>
+                    </p>
+                    <p className="text-[7px] text-white/40 font-bold uppercase">{stat1Lbl || "Alumni"}</p>
+                  </div>
+                  <div>
+                    <p className="text-[11px] font-bold text-white">
+                      {stat2Val || "50+"}
+                      <span className={accentColor === "green" ? "text-[#10B981]" : accentColor === "blue" ? "text-[#3B82F6]" : "text-[#D4AF37]"}>★</span>
+                    </p>
+                    <p className="text-[7px] text-white/40 font-bold uppercase">{stat2Lbl || "Mentor"}</p>
+                  </div>
+                  <div>
+                    <p className="text-[11px] font-bold text-white">
+                      {stat3Val || "4.9"}
+                      <span className={accentColor === "green" ? "text-[#10B981]" : accentColor === "blue" ? "text-[#3B82F6]" : "text-[#D4AF37]"}>★</span>
+                    </p>
+                    <p className="text-[7px] text-white/40 font-bold uppercase">{stat3Lbl || "Rating"}</p>
+                  </div>
                 </div>
-                <div>
-                  <p className="text-[11px] font-bold text-white">{stat2Val || "50+"}<span className="text-[#D4AF37]">★</span></p>
-                  <p className="text-[7px] text-white/40 font-bold uppercase">{stat2Lbl || "Mentor"}</p>
-                </div>
-                <div>
-                  <p className="text-[11px] font-bold text-white">{stat3Val || "4.9"}<span className="text-[#D4AF37]">★</span></p>
-                  <p className="text-[7px] text-white/40 font-bold uppercase">{stat3Lbl || "Rating"}</p>
-                </div>
-              </div>
+              )}
 
               {/* Image Preview inside simulated desktop viewport */}
               <div className="relative rounded-lg overflow-hidden border border-white/10 h-28 bg-[#1a3a6e]">
@@ -293,14 +399,26 @@ export default function AdminLandingCMSPage() {
                 )}
               </div>
 
+              {/* Dynamic Partners / Mitra Preview list */}
+              {showPartners && partners && (
+                <div className="mt-3 pt-2.5 border-t border-white/5 flex flex-wrap gap-1.5 items-center justify-start">
+                  <span className="text-[6.5px] font-black uppercase text-white/30 tracking-widest mr-1">Mitra:</span>
+                  {partners.split(",").map((p, idx) => (
+                    <span key={idx} className="text-[7px] px-1.5 py-0.5 rounded bg-white/5 border border-white/10 font-bold tracking-tight text-white/70">
+                      {p.trim()}
+                    </span>
+                  ))}
+                </div>
+              )}
+
               {/* Contact simulated section */}
-              <div className="mt-4 pt-3 border-t border-white/5 space-y-1.5">
+              <div className="mt-3 pt-2.5 border-t border-white/5 space-y-1">
                 <div className="flex items-center gap-1.5 text-[8px] text-white/60">
-                  <Phone size={8} className="text-[#D4AF37]" />
+                  <Phone size={8} className={accentColor === "green" ? "text-[#10B981]" : accentColor === "blue" ? "text-[#3B82F6]" : "text-[#D4AF37]"} />
                   <span>WhatsApp: {whatsappNumber || "+62812..."}</span>
                 </div>
                 <div className="flex items-center gap-1.5 text-[8px] text-white/60">
-                  <MapPin size={8} className="text-[#D4AF37]" />
+                  <MapPin size={8} className={accentColor === "green" ? "text-[#10B981]" : accentColor === "blue" ? "text-[#3B82F6]" : "text-[#D4AF37]"} />
                   <span className="truncate">Kantor: {contactAddress || "Jl. Haneen, Yogyakarta"}</span>
                 </div>
               </div>

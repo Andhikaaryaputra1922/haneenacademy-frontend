@@ -11,5 +11,10 @@
   "aboutTitle": "Ekosistem Belajar yang Revolusioner.",
   "aboutSubtitle": "Metodologi Haneen",
   "whatsappNumber": "+628123456789",
-  "contactAddress": "Jl. Haneen, Yogyakarta, Indonesia"
+  "contactAddress": "Jl. Haneen, Yogyakarta, Indonesia",
+  "accentColor": "gold",
+  "partners": "UI, ITB, UGM, Al-Azhar, LIPIA",
+  "showStats": true,
+  "showPartners": true,
+  "showMetodologi": true
 }

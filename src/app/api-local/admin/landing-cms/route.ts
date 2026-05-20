@@ -32,7 +32,8 @@ export async function POST(request: Request) {
     const required = [
       "heroTitle", "heroSubtitle", "heroImage", 
       "stat1Val", "stat1Lbl", "stat2Val", "stat2Lbl", "stat3Val", "stat3Lbl",
-      "aboutTitle", "aboutSubtitle", "whatsappNumber", "contactAddress"
+      "aboutTitle", "aboutSubtitle", "whatsappNumber", "contactAddress",
+      "accentColor", "partners"
     ];
 
     for (const key of required) {
@@ -40,6 +41,11 @@ export async function POST(request: Request) {
         return NextResponse.json({ message: `Field ${key} wajib diisi!` }, { status: 400 });
       }
     }
+
+    // Default boolean toggles if missing
+    if (body.showStats === undefined) body.showStats = true;
+    if (body.showPartners === undefined) body.showPartners = true;
+    if (body.showMetodologi === undefined) body.showMetodologi = true;
 
     const filePath = getConfigPath();
     await fs.writeFile(filePath, JSON.stringify(body, null, 2), "utf-8");

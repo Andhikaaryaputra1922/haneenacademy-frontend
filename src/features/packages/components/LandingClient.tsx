@@ -48,7 +48,12 @@ export default function LandingClient() {
     aboutTitle: "Ekosistem Belajar yang Revolusioner.",
     aboutSubtitle: "Metodologi Haneen",
     whatsappNumber: "+628123456789",
-    contactAddress: "Jl. Haneen, Yogyakarta, Indonesia"
+    contactAddress: "Jl. Haneen, Yogyakarta, Indonesia",
+    accentColor: "gold",
+    partners: "UI, ITB, UGM, Al-Azhar, LIPIA",
+    showStats: true,
+    showPartners: true,
+    showMetodologi: true
   });
 
   const heroRef = useRef(null);
@@ -85,11 +90,35 @@ export default function LandingClient() {
       <style jsx global>{`
         body, main, select, input, textarea, button { font-family: var(--font-plus-jakarta), sans-serif; }
         
-        .nav-link { position:relative; }
-        .nav-link::after { content:''; position:absolute; bottom:-4px; left:0; width:0; height:2px; background:#D4AF37; border-radius:9px; transition:width .3s ease; }
+        /* Dynamic Theme Overrides */
+        :root {
+          --primary-accent: ${
+            cms.accentColor === "green" ? "#10B981" :
+            cms.accentColor === "blue" ? "#3B82F6" :
+            "#D4AF37"
+          };
+          --primary-accent-rgb: ${
+            cms.accentColor === "green" ? "16,185,129" :
+            cms.accentColor === "blue" ? "59,130,246" :
+            "212,175,55"
+          };
+          --primary-accent-dark: ${
+            cms.accentColor === "green" ? "#059669" :
+            cms.accentColor === "blue" ? "#2563EB" :
+            "#B48E2D"
+          };
+        }
+
+        /* Selection color override */
+        ::selection {
+          background-color: rgba(var(--primary-accent-rgb), 0.3) !important;
+          color: #ffffff !important;
+        }
+        
+        .nav-link::after { content:''; position:absolute; bottom:-4px; left:0; width:0; height:2px; background: var(--primary-accent) !important; border-radius:9px; transition:width .3s ease; }
         .nav-link:hover::after { width:100%; }
 
-        .s-label { font-size:11px; font-weight:900; letter-spacing:.25em; text-transform:uppercase; color:#D4AF37; }
+        .s-label { font-size:11px; font-weight:900; letter-spacing:.25em; text-transform:uppercase; color: var(--primary-accent) !important; }
         
         .glass-panel {
           background: rgba(255, 255, 255, 0.03);
@@ -100,10 +129,39 @@ export default function LandingClient() {
         }
 
         .gold-gradient-text {
-          background: linear-gradient(to right, #F3E29F, #D4AF37, #B48E2D);
-          -webkit-background-clip: text;
-          -webkit-text-fill-color: transparent;
-          background-clip: text;
+          background: linear-gradient(to right, #FAF9F6, var(--primary-accent), #FAF9F6) !important;
+          -webkit-background-clip: text !important;
+          -webkit-text-fill-color: transparent !important;
+          background-clip: text !important;
+        }
+
+        /* Dynamically override Tailwinds class declarations */
+        .bg-\[\#D4AF37\] {
+          background-color: var(--primary-accent) !important;
+          color: ${cms.accentColor === "gold" ? "#061224" : "#ffffff"} !important;
+        }
+        .bg-\[\#D4AF37\]:hover {
+          background-color: var(--primary-accent-dark) !important;
+        }
+        
+        .shadow-\[\#D4AF37\]\/25 {
+          box-shadow: 0 10px 15px -3px rgba(var(--primary-accent-rgb), 0.25) !important;
+        }
+
+        .text-\[\#D4AF37\] {
+          color: var(--primary-accent) !important;
+        }
+
+        .border-\[\#D4AF37\] {
+          border-color: var(--primary-accent) !important;
+        }
+
+        .bg-\[\#D4AF37\]\/10 {
+          background-color: rgba(var(--primary-accent-rgb), 0.1) !important;
+        }
+
+        .border-\[\#D4AF37\]\/30 {
+          border-color: rgba(var(--primary-accent-rgb), 0.3) !important;
         }
       `}</style>
 
@@ -211,15 +269,17 @@ export default function LandingClient() {
           </motion.div>
 
           {/* Stats row */}
-          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.65 }}
-            className="flex items-center gap-10 pt-10">
-            {[[cms.stat1Val, cms.stat1Lbl], [cms.stat2Val, cms.stat2Lbl], [cms.stat3Val, cms.stat3Lbl]].map(([val, lbl]) => (
-              <div key={lbl} className="text-center">
-                <p className="text-3xl font-black text-white">{val}<span className="text-[#D4AF37]">★</span></p>
-                <p className="text-[10px] font-bold uppercase tracking-widest text-white/40 mt-1">{lbl}</p>
-              </div>
-            ))}
-          </motion.div>
+          {cms.showStats && (
+            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.65 }}
+              className="flex items-center gap-10 pt-10">
+              {[[cms.stat1Val, cms.stat1Lbl], [cms.stat2Val, cms.stat2Lbl], [cms.stat3Val, cms.stat3Lbl]].map(([val, lbl]) => (
+                <div key={lbl} className="text-center">
+                  <p className="text-3xl font-black text-white">{val}<span className="text-[#D4AF37]">★</span></p>
+                  <p className="text-[10px] font-bold uppercase tracking-widest text-white/40 mt-1">{lbl}</p>
+                </div>
+              ))}
+            </motion.div>
+          )}
         </motion.div>
 
         {/* 3D Video / Dashboard Preview */}
@@ -254,23 +314,26 @@ export default function LandingClient() {
         {/* ══════════════════════════════════
             LOGOS / TRUSTED BY
         ══════════════════════════════════ */}
-        <section className="py-16 border-b border-black/5">
-          <div className="max-w-[1400px] mx-auto px-6 text-center">
-            <p className="s-label text-slate-400 mb-8">Dipercaya oleh Siswa dari Berbagai Institusi</p>
-            <div className="flex flex-wrap justify-center items-center gap-10 md:gap-20 opacity-40 grayscale">
-              {["UI", "ITB", "UGM", "Al-Azhar", "LIPIA"].map((logo) => (
-                <div key={logo} className="text-xl md:text-2xl font-black tracking-tight">{logo}</div>
-              ))}
+        {cms.showPartners && cms.partners && (
+          <section className="py-16 border-b border-black/5">
+            <div className="max-w-[1400px] mx-auto px-6 text-center">
+              <p className="s-label text-slate-400 mb-8">Dipercaya oleh Siswa dari Berbagai Institusi</p>
+              <div className="flex flex-wrap justify-center items-center gap-10 md:gap-20 opacity-40 grayscale">
+                {cms.partners.split(",").map((logo) => (
+                  <div key={logo.trim()} className="text-xl md:text-2xl font-black tracking-tight">{logo.trim()}</div>
+                ))}
+              </div>
             </div>
-          </div>
-        </section>
+          </section>
+        )}
 
         {/* ══════════════════════════════════
             BENTO GRID FEATURES
         ══════════════════════════════════ */}
-        <section id="metodologi" className="py-32">
-          <div className="mx-auto max-w-[1400px] px-6 lg:px-12">
-            <div className="text-center mb-20 max-w-3xl mx-auto">
+        {cms.showMetodologi && (
+          <section id="metodologi" className="py-32">
+            <div className="mx-auto max-w-[1400px] px-6 lg:px-12">
+              <div className="text-center mb-20 max-w-3xl mx-auto">
               <p className="s-label mb-4">{cms.aboutSubtitle}</p>
               <h2 className="text-4xl md:text-6xl font-black tracking-tight leading-tight">
                 {cms.aboutTitle.includes(" yang ") ? (
@@ -342,6 +405,7 @@ export default function LandingClient() {
             </div>
           </div>
         </section>
+        )}
 
         {/* ══════════════════════════════════
             COURSES SECTION
