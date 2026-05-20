@@ -5,7 +5,7 @@ import Link from "next/link";
 import {
   BookOpen, Award, CalendarDays, Package, ChevronRight,
   ClipboardList, HelpCircle, Users, Sparkles, Clock,
-  TrendingUp, ShoppingBag, Play, ArrowRight, Lock,
+  TrendingUp, ShoppingBag, Play, ArrowRight, Lock, Bell
 } from "lucide-react";
 
 /* ─── Types ─────────────────────────────── */
@@ -29,6 +29,14 @@ interface Schedule {
   course?: { title: string };
 }
 
+interface StudentNotification {
+  id: string;
+  title: string;
+  body: string;
+  isRead: boolean;
+  createdAt: string;
+}
+
 /* ─── Quick Links (hanya aktif saat punya paket) ── */
 const QUICK_LINKS = [
   { label: "Kursus Saya",  icon: <BookOpen size={18} />,      href: "/student/enrollments",  color: "bg-blue-50 text-blue-600",      border: "border-blue-100" },
@@ -46,6 +54,7 @@ export default function StudentHomeClient() {
   const [enrollments, setEnrollments]   = useState<Enrollment[]>([]);
   const [schedules, setSchedules]       = useState<Schedule[]>([]);
   const [storePackages, setStore]       = useState<StorePackage[]>([]);
+  const [notifications, setNotifications] = useState<StudentNotification[]>([]);
   const [loading, setLoading]           = useState(true);
 
   useEffect(() => {
@@ -55,14 +64,30 @@ export default function StudentHomeClient() {
       fetch("/api/student/enrollments", { credentials: "include" }).then(r => r.json()).catch(() => null),
       fetch("/api/student/schedules", { credentials: "include" }).then(r => r.json()).catch(() => null),
       fetch("/api/packages/store", { credentials: "include" }).then(r => r.json()).catch(() => null),
-    ]).then(([me, pkg, enroll, sched, store]) => {
+      fetch("/api-local/student/notifications", { credentials: "include" }).then(r => r.json()).catch(() => null),
+    ]).then(([me, pkg, enroll, sched, store, notifs]) => {
       if (me.status === "fulfilled") setUser(me.value?.user ?? null);
       if (pkg.status === "fulfilled") setHasActive(pkg.value?.hasActivePackage ?? false);
       if (enroll.status === "fulfilled") setEnrollments(enroll.value?.enrollments ?? []);
       if (sched.status === "fulfilled") setSchedules(sched.value?.schedules ?? []);
       if (store.status === "fulfilled") setStore(store.value?.packages ?? []);
+      if (notifs.status === "fulfilled") setNotifications(notifs.value?.notifications ?? []);
     }).finally(() => setLoading(false));
   }, []);
+
+  const markAllAsRead = async () => {
+    try {
+      const res = await fetch("/api-local/student/notifications", {
+        method: "PUT",
+        credentials: "include"
+      });
+      if (res.ok) {
+        setNotifications(prev => prev.map(n => ({ ...n, isRead: true })));
+      }
+    } catch (err) {
+      console.error(err);
+    }
+  };
 
   const firstName = user?.name?.split(" ")[0] ?? "Siswa";
 
@@ -124,6 +149,34 @@ export default function StudentHomeClient() {
             </div>
           </div>
         </section>
+
+        {/* ── BROADCAST NOTIFICATIONS BANNER ── */}
+        {notifications.filter(n => !n.isRead).length > 0 && (
+          <section className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-amber-500/10 to-yellow-500/5 border border-amber-500/25 p-5 flex flex-col sm:flex-row items-start justify-between gap-4">
+            <div className="flex gap-3">
+              <div className="h-9 w-9 rounded-xl bg-amber-500/20 flex items-center justify-center text-amber-600 shrink-0 mt-0.5 animate-bounce">
+                <Bell size={18} />
+              </div>
+              <div>
+                <p className="text-[10px] font-black uppercase tracking-widest text-amber-700">Pengumuman & Promo Spesial</p>
+                <div className="mt-1 space-y-2">
+                  {notifications.filter(n => !n.isRead).map(n => (
+                    <div key={n.id}>
+                      <h3 className="text-xs font-bold text-slate-800">{n.title}</h3>
+                      <p className="text-[11px] text-slate-600 mt-0.5 leading-relaxed">{n.body}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+            <button 
+              onClick={markAllAsRead}
+              className="shrink-0 text-[10px] font-bold text-amber-700 hover:text-amber-800 hover:underline bg-amber-500/10 px-3 py-1.5 rounded-lg border border-amber-500/20 transition-all self-end sm:self-start"
+            >
+              Tandai Dibaca
+            </button>
+          </section>
+        )}
 
         {/* ── QUICK ACCESS ── */}
         <section className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
