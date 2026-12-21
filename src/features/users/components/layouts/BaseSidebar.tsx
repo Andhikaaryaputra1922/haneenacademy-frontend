@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState, useEffect, ReactNode } from "react";
 import { PremiumModal } from "@/shared/components/ui/PremiumFeedback";
-import { LogOut, Settings, HelpCircle, ChevronLeft, ChevronRight, Clock } from "lucide-react";
+import { LogOut, Settings, HelpCircle, ChevronLeft, ChevronRight } from "lucide-react";
 
 export interface NavItem {
   label: string;
@@ -47,16 +47,12 @@ export default function BaseSidebar({
   const [mobileOpen, setMobileOpen] = useState(false);
   const [logoutLoading, setLogoutLoading] = useState(false);
   const [showLogoutModal, setShowLogoutModal] = useState(false);
-  const [now, setNow] = useState<Date | null>(null);
   const [mounted, setMounted] = useState(false);
   const [activeStudents, setActiveStudents] = useState(24);
   const [latency, setLatency] = useState(12);
 
   useEffect(() => {
     setMounted(true);
-    setNow(new Date());
-    const timer = setInterval(() => setNow(new Date()), 1_000);
-    return () => clearInterval(timer);
   }, []);
 
   useEffect(() => {
@@ -207,132 +203,45 @@ export default function BaseSidebar({
           })}
         </nav>
 
-        {/* ── Admin Monitor or Analog Clock ── */}
-        {mounted && (() => {
-          const isAdmin = roleLabel.toLowerCase() === "admin";
-
-          if (isAdmin) {
-            return !collapsed ? (
-              <div className="mx-2 mb-2 rounded-xl overflow-hidden" style={{ background: "linear-gradient(135deg, rgba(212,175,55,0.06) 0%, rgba(255,255,255,0.02) 100%)", border: "1px solid rgba(212,175,55,0.15)" }}>
-                <div className="flex flex-col py-3 px-3.5 gap-2.5">
-                  {/* Header with Server Status */}
-                  <div className="flex items-center justify-between">
-                    <span className="text-[9px] font-black uppercase tracking-[0.15em] text-white/30">Monitor Sistem</span>
-                    <div className="flex items-center gap-1.5 bg-emerald-500/10 border border-emerald-500/20 px-1.5 py-0.5 rounded-full">
-                      <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                      <span className="text-[8px] font-black text-emerald-400 tracking-wider">ONLINE</span>
-                    </div>
-                  </div>
-                  
-                  <div className="h-px bg-white/5" />
-
-                  {/* Metrics */}
-                  <div className="space-y-1.5">
-                    <div className="flex items-center justify-between">
-                      <span className="text-[10px] font-semibold text-white/40">Total Siswa</span>
-                      <span className="text-[11px] font-black text-[#D4AF37] tabular-nums">{activeStudents} Siswa</span>
-                    </div>
-
-                    <div className="flex items-center justify-between">
-                      <span className="text-[10px] font-semibold text-white/40">Respon Server</span>
-                      <span className="text-[11px] font-black text-white/70 tabular-nums">{latency} ms</span>
-                    </div>
-                  </div>
-
-                </div>
-              </div>
-            ) : (
-              <div className="mx-auto mb-2 flex items-center justify-center">
-                <div className="h-7 w-7 rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center" title="Sistem Online">
-                  <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-                </div>
-              </div>
-            );
-          }
-
-          // Other roles (Teacher/Student) get the elegant Analog Clock
-          if (!now) return null;
-          const h = now.getHours() % 12;
-          const m = now.getMinutes();
-          const s = now.getSeconds();
-          const hourDeg   = (h / 12) * 360 + (m / 60) * 30;
-          const minuteDeg = (m / 60) * 360 + (s / 60) * 6;
-          const secondDeg = (s / 60) * 360;
-
-          const AnalogClock = ({ size }: { size: number }) => {
-            const cx = size / 2;
-            const r  = size / 2 - 4;
-            const ticks = Array.from({ length: 60 }, (_, i) => {
-              const angle = (i / 60) * 2 * Math.PI - Math.PI / 2;
-              const isMajor = i % 5 === 0;
-              const outer = r;
-              const inner = isMajor ? r - size * 0.12 : r - size * 0.06;
-              return {
-                x1: cx + Math.cos(angle) * inner,
-                y1: cx + Math.sin(angle) * inner,
-                x2: cx + Math.cos(angle) * outer,
-                y2: cx + Math.sin(angle) * outer,
-                isMajor,
-              };
-            });
-
-            const hand = (deg: number, length: number, width: number, color: string) => {
-              const angle = (deg - 90) * (Math.PI / 180);
-              return (
-                <line
-                  x1={cx} y1={cx}
-                  x2={cx + Math.cos(angle) * length}
-                  y2={cx + Math.sin(angle) * length}
-                  stroke={color} strokeWidth={width}
-                  strokeLinecap="round"
-                />
-              );
-            };
-
-            return (
-              <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
-                {/* Outer ring */}
-                <circle cx={cx} cy={cx} r={r} fill="none" stroke="rgba(212,175,55,0.25)" strokeWidth="1" />
-                {/* Tick marks */}
-                {ticks.map((t, i) => (
-                  <line key={i}
-                    x1={t.x1} y1={t.y1} x2={t.x2} y2={t.y2}
-                    stroke={t.isMajor ? "rgba(212,175,55,0.7)" : "rgba(255,255,255,0.2)"}
-                    strokeWidth={t.isMajor ? 1.5 : 0.8}
-                    strokeLinecap="round"
-                  />
-                ))}
-                {/* Hour hand */}
-                {hand(hourDeg,   r * 0.50, size * 0.045, "rgba(255,255,255,0.95)")}
-                {/* Minute hand */}
-                {hand(minuteDeg, r * 0.70, size * 0.030, "rgba(255,255,255,0.85)")}
-                {/* Second hand */}
-                {hand(secondDeg, r * 0.78, size * 0.018, "#D4AF37")}
-                {/* Counter-weight second */}
-                {hand(secondDeg + 180, r * 0.18, size * 0.018, "#D4AF37")}
-                {/* Center cap */}
-                <circle cx={cx} cy={cx} r={size * 0.04} fill="#D4AF37" />
-                <circle cx={cx} cy={cx} r={size * 0.02} fill="#0B213F" />
-              </svg>
-            );
-          };
-
-          return !collapsed ? (
+        {/* ── Admin Monitor ── */}
+        {mounted && roleLabel.toLowerCase() === "admin" && (
+          !collapsed ? (
             <div className="mx-2 mb-2 rounded-xl overflow-hidden" style={{ background: "linear-gradient(135deg, rgba(212,175,55,0.06) 0%, rgba(255,255,255,0.02) 100%)", border: "1px solid rgba(212,175,55,0.15)" }}>
-              <div className="flex flex-col items-center py-4 px-3 gap-3">
-                <AnalogClock size={110} />
-                <div className="h-px w-full bg-white/5" />
-                <p className="text-[10px] text-white/40 font-semibold capitalize tracking-wide text-center">
-                  {now.toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}
-                </p>
+              <div className="flex flex-col py-3 px-3.5 gap-2.5">
+                {/* Header with Server Status */}
+                <div className="flex items-center justify-between">
+                  <span className="text-[9px] font-black uppercase tracking-[0.15em] text-white/30">Monitor Sistem</span>
+                  <div className="flex items-center gap-1.5 bg-emerald-500/10 border border-emerald-500/20 px-1.5 py-0.5 rounded-full">
+                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                    <span className="text-[8px] font-black text-emerald-400 tracking-wider">ONLINE</span>
+                  </div>
+                </div>
+                
+                <div className="h-px bg-white/5" />
+
+                {/* Metrics */}
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[10px] font-semibold text-white/40">Total Siswa</span>
+                    <span className="text-[11px] font-black text-[#D4AF37] tabular-nums">{activeStudents} Siswa</span>
+                  </div>
+
+                  <div className="flex items-center justify-between">
+                    <span className="text-[10px] font-semibold text-white/40">Respon Server</span>
+                    <span className="text-[11px] font-black text-white/70 tabular-nums">{latency} ms</span>
+                  </div>
+                </div>
+
               </div>
             </div>
           ) : (
-            <div className="mx-auto mb-2 flex justify-center">
-              <AnalogClock size={48} />
+            <div className="mx-auto mb-2 flex items-center justify-center">
+              <div className="h-7 w-7 rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center" title="Sistem Online">
+                <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
+              </div>
             </div>
-          );
-        })()}
+          )
+        )}
 
 
 
